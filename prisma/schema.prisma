@@ -1,0 +1,136 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum TestType {
+  normal
+  weak_only
+}
+
+enum QuestionType {
+  en_to_ja
+  ja_to_en
+}
+
+model User {
+  id            String        @id @default(cuid())
+  name          String        @unique
+  setting       UserSetting?
+  ranges        UserRange[]
+  testSessions  TestSession[]
+  wordStats     WordStat[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+}
+
+model Word {
+  id           String         @id @default(cuid())
+  index        Int            @unique
+  word         String
+  meanings     WordMeaning[]
+  questionLogs TestQuestion[]
+  wordStats    WordStat[]
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+}
+
+model WordMeaning {
+  id        String   @id @default(cuid())
+  wordId    String
+  wordClass String?
+  meaning   String
+  word      Word     @relation(fields: [wordId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([wordId])
+}
+
+model UserSetting {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  enToJaCount Int      @default(10)
+  jaToEnCount Int      @default(10)
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model UserRange {
+  id         String   @id @default(cuid())
+  userId     String
+  startIndex Int
+  endIndex   Int
+  sortOrder  Int
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([userId, sortOrder])
+}
+
+model TestSession {
+  id            String             @id @default(cuid())
+  userId        String
+  testType      TestType
+  enToJaCount   Int
+  jaToEnCount   Int
+  totalCount    Int
+  correctCount  Int
+  completedAt   DateTime
+  user          User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ranges        TestSessionRange[]
+  questions     TestQuestion[]
+  createdAt     DateTime           @default(now())
+
+  @@index([userId, completedAt])
+}
+
+model TestSessionRange {
+  id         String      @id @default(cuid())
+  sessionId  String
+  startIndex Int
+  endIndex   Int
+  sortOrder  Int
+  session    TestSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId, sortOrder])
+}
+
+model TestQuestion {
+  id                String       @id @default(cuid())
+  sessionId         String
+  wordId            String
+  questionType      QuestionType
+  promptText        String
+  userAnswer        String?
+  isCorrect         Boolean
+  correctAnswerText String
+  orderIndex        Int
+  session           TestSession  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  word              Word         @relation(fields: [wordId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId, orderIndex])
+  @@index([wordId])
+}
+
+model WordStat {
+  id          String   @id @default(cuid())
+  userId      String
+  wordId      String
+  shownCount  Int      @default(0)
+  wrongCount  Int      @default(0)
+  lastShownAt DateTime?
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  word        Word     @relation(fields: [wordId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([userId, wordId])
+  @@index([userId, wrongCount])
+}

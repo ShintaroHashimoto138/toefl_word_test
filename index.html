@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3D Race Game</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <section class="hud">
+      <div class="scoreboard">
+        <span class="label">SCORE</span>
+        <span id="score">0</span>
+      </div>
+      <div class="instructions">← → で移動 / スペースで再スタート / 茶色いオイルは一時操作不能</div>
+    </section>
+
+    <section class="game-shell">
+      <div id="game" class="game" aria-label="3Dレースゲーム">
+        <div class="status-bar">
+          <span id="statusText">READY</span>
+        </div>
+        <div id="overlay" class="overlay">
+          <h1>3D RACE</h1>
+          <p id="message">赤いポールと跳ね返るタイヤを避けて、オイルに乗ったら少しのあいだ耐えよう</p>
+          <button id="restartButton" type="button">スタート</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>
